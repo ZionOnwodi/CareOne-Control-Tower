@@ -170,6 +170,10 @@ export function computeDSR() {
     const status = achievementStatus(target, pct);
     return { id: h.id, name: h.name, mtd, target, dailyTarget, targetToDate, pct, status, lastReport: reporting[h.id].lastSubmitted, partialSince: partialReportDate(h) ? { date: dataThrough, fields: reporting[h.id].incompleteDetail[dataThrough] } : null, staleSince: missedReportDate(h) ? reporting[h.id].lastSubmitted : null, hasData: reporting[h.id].missing.length < reporting[h.id].due.length };
   });
+  // Table order (owner's request, 28 Dec 2026): hospitals that reported come first, partial reports next, hospitals that
+  // did not report go to the bottom. Array.sort is stable, so the usual hospital order is kept inside each group.
+  const reportRank = h => (h.staleSince !== null || !h.hasData) ? 2 : h.partialSince ? 1 : 0;
+  hospitalAchievement.sort((a, b) => reportRank(a) - reportRank(b));
 
   // ---- Exceptions Requiring Attention (DSR view — plain language, simplified from the full register) ----
   const dsrExceptions = [];

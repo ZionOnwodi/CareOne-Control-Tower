@@ -127,6 +127,10 @@ export function computeWSR(weekStart = defaultWeekStart()) {
       partialDays: incompleteByHospital[h.id].map(x => x.d),
       hasData: missingByHospital[h.id].length < dates.length };
   });
+  // Table order (owner's request, 28 Dec 2026): hospitals that reported all 7 days complete first, partial next, hospitals
+  // missing any day at the bottom. Array.sort is stable, so the usual hospital order is kept inside each group.
+  const reportRank = h => missingByHospital[h.id].length > 0 ? 2 : incompleteByHospital[h.id].length > 0 ? 1 : 0;
+  hospitalAchievement.sort((a, b) => reportRank(a) - reportRank(b));
   let networkWeeklyTarget = 0, targetsKnown = 0, revenueOfTargeted = 0;
   hospitalAchievement.forEach(h => { if (h.weeklyTarget) { networkWeeklyTarget += h.weeklyTarget; targetsKnown++; revenueOfTargeted += h.weekRevenue; } });
   const networkAchievement = targetsKnown > 0 ? revenueOfTargeted / networkWeeklyTarget : null;
